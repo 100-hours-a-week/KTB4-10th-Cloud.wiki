@@ -2,6 +2,7 @@
 
 <aside>
 
+Infrastructure as Code
 수동 프로세스 및 설정 대신 코드를 사용하여 인프라를 프로비저닝하고 지원하는 기능
 
 </aside>
