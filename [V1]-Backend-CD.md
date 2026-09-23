@@ -1,7 +1,6 @@
-# BE CD 구축
+# [ BE CD 구축 ]
 
-<aside>
-
+```
 CD구조
 
 - `GitHub Actions → SSM → EC2 → Docker Compose`
@@ -12,7 +11,7 @@ CD구조
 - 운영 및 설정 복잡성을 고려하여 배포 명령 전달은 SSM을 사용
 - 기존 문서에서의 변경점
     - iam role의 credential 저장 → OIDC
-</aside>
+```
 
 ### 사전 작업
 
@@ -21,7 +20,7 @@ CD구조
 - GHCR pull 토큰 → github repo secret
 - CI → CD로 이미지 태그 전달 가능하게 처리 →(기본의 ci에 deploy추가)
 
-### 1. OIDC(OpenId Connect)
+# [ 1. OIDC(OpenId Connect) ]
 
 - SSM권한은 EC2의 SSM Agent가 시스템 매니저와 통신할 권리를 얻기 위한 추가
 - github action에서 SSM 명령을 보낼 권한이 있는가?
@@ -32,14 +31,11 @@ CD구조
 
 https://docs.github.com/ko/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws
 
-1.1. AWS에 id 공급자 추가
+### 1.1. AWS에 id 공급자 추가
 
 - IAM에 OIDC 공급자 등록
     
-    !스크린샷 2026-09-18 오전 9.28.39.png
-    
-
-1.2. 역할 생성
+### 1.2. 역할 생성
 
 - ssm:SendCommand
     - 백엔드 ec2에서 이 명령 실행
@@ -74,32 +70,30 @@ https://docs.github.com/ko/actions/how-tos/secure-your-work/security-harden-depl
 }
 ```
 
-1.3. 1.2에서 나온 Deploy-role을 깃헙에 등록
+### 1.3. 1.2에서 나온 Deploy-role을 깃헙에 등록
 
 - arn:aws:iam::742875367096:role/kgb-github-deploy-role
 - 비밀정보 아님 → variable에 등록
 - 등록의 이유?
     - actions에서 aws에서 어떤 iam role 사용할지 넣어주는 것
 
-### 2. CI-CD.yml
+# [ 2. CI-CD.yml ]
 
 - healthcheck api의 주소는 아직 미확정
 - actuator 사용여부도 미확정(일단 사용으로 가정)
+=> actuator/health로 확정 (09/23)
 
 ```yaml
+#CI-CD 변경
+#최종 Push때에만 해당 파이프라인 작동, lint 검사또한 진행
 name: KGB Backend CI/CD
 
 on:
-  # feature -> dev / dev -> main PR
-  pull_request:
-    branches:
-      - dev
-      - main
-
   # main Merge 이후 CI/CD 실행
   push:
     branches:
       - main
+
 
 # GitHub Actions 권한
 permissions:
@@ -109,13 +103,13 @@ permissions:
   # GitHub OIDC -> AWS IAM Role Assume에 필요
   id-token: write
 
-jobs:
-  # PR 검증
-  # ==================================================
-  pr-ci:
-    name: PR CI
 
-    if: github.event_name == 'pull_request'
+jobs:
+
+  # 1. main Merge 이후 CI 검증
+  # ==================================================
+  ci:
+    name: CI
 
     runs-on: ubuntu-latest
 
@@ -137,13 +131,13 @@ jobs:
         run: chmod +x gradlew
 
       # Build / Compile 검증
-      # 실패 시 Merge 차단
+      # 실패 시 Image Build / 배포 차단
       - name: Gradle Build
         run: ./gradlew build
 
       # Checkstyle
       # 위반 내용 표시
-      # Merge 차단 X
+      # build.gradle의 ignoreFailures = true 적용 시 CI 차단 X
       - name: Checkstyle
         run: ./gradlew checkstyleMain
 
@@ -153,32 +147,18 @@ jobs:
       - name: SpotBugs
         run: ./gradlew spotbugsMain
 
-      # Dependency Review
-      # 새롭게 추가/변경된 Dependency 대상
-      # High 이상 취약점 발견 시 실패
-      - name: Dependency Review
-        uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
 
-      # Docker Image Build 검증
-      # dev -> main PR에서만 실행
-      # Image Push X
-      - name: Docker Build Test
-        if: github.base_ref == 'main'
-        run: docker build -t backend:ci .
-
-  
-  # main Merge 이후 실제 배포 Image 생성
+  # 2. 실제 배포용 Docker Image 생성 및 GHCR Push
   # ==================================================
   build-image:
     name: Build and Push Image
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # CI 성공 이후 실행
+    needs: ci
 
     runs-on: ubuntu-latest
 
-    # 생성한 IMAGE_TAG를 deploy Job으로 전달
+    # 생성한 IMAGE_TAG를 CD Job으로 전달
     outputs:
       image_tag: ${{ steps.image.outputs.tag }}
 
@@ -198,7 +178,7 @@ jobs:
 
       # Image Tag 생성
       # 형식: Commit SHA 앞 7자리-생성일
-      # 예: a81c29f-20260918
+      # 예: a81c29f-20260921
       - name: Generate Image Tag
         id: image
         run: |
@@ -207,6 +187,7 @@ jobs:
           echo "tag=${SHORT_SHA}-${DATE}" >> "$GITHUB_OUTPUT"
 
       # 실제 배포용 Docker Image Build
+      # Docker Build 자체가 실패하면 이후 Push / CD 차단
       - name: Build Docker Image
         run: |
           docker build \
@@ -219,28 +200,27 @@ jobs:
           docker push \
             ghcr.io/${{ github.repository_owner }}/ktb4-10-be:${{ steps.image.outputs.tag }}
 
-  
-  # Backend EC2 배포
+
+ 
+  # 3. Backend EC2 배포
   # ==================================================
   deploy:
-    name: Deploy Backend
+    name: CD
 
     # Image Build / Push 성공 이후 실행
     needs: build-image
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
 
     steps:
 
-      # GitHub OIDC를 통해 AWS IAM Role
-      # credential 직접 저장방식에서 변화
+      # GitHub OIDC를 통해 AWS IAM Role Assume
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
+
 
       
       # SSM을 통해 Backend EC2에 배포 명령 전달
@@ -277,6 +257,7 @@ jobs:
 
           echo "command_id=${COMMAND_ID}" >> "$GITHUB_OUTPUT"
 
+
       
       # SSM 명령 완료 대기
       # ==================================================
@@ -286,7 +267,7 @@ jobs:
             --command-id "${{ steps.deploy.outputs.command_id }}" \
             --instance-id "i-0ecb626c01830b39b"
 
-      
+
       # 배포 결과 확인
       # ==================================================
       - name: Check Deploy Result
