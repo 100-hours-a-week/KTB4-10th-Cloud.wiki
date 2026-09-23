@@ -106,3 +106,17 @@
 - 도구 선택에 앞서 우선 우리서비스에서 IaC 도입은 전체 인프라 관리를 위함이기에 명령형 방식이 아닌 선언형을 지원하는 IaC를 도입해야함
 
 ⇒ 비교군은 대표적인 선언형인 Terraform, AWS기반인 CloudFormation, CDK만 우선적으로 고려
+
+
+비교 기준 | Terraform | CloudFormation | CDK
+-- | -- | -- | --
+정의 방식 | HCL | YAML / JSON | 프로그래밍 언어
+AWS 외 플랫폼 | Provider를 통해 지원 | AWS 전용 | 기본적으로 AWS 중심
+상태 관리 | 별도 State 필요 | CloudFormation 관리 | CloudFormation 관리
+변경 사전 확인 | terraform plan | Change Set | cdk diff
+기존 Resource 편입 | Import | Resource Import | CloudFormation 기반
+Resource 표현 | 비교적 명시적 | 비교적 명시적 | Construct 수준에 따라 달라짐
+추상화/재사용 | Module 등 | Template 구조화 기능 | Construct
+현재 AWS 구조와의 관계 | AWS Provider 사용 | AWS Native | CloudFormation 기반
+CSP 변경 시 | 도구/Workflow 유지 가능하나 Resource 재작성 필요 | Template 재작성 필요 | AWS 중심 구조 재검토 필요
+
