@@ -253,11 +253,3 @@ docker run -d \
   --env-file .env \
   ghcr.io/kgb/ai:<IMAGE_TAG>
 ```
-
-### 요약
-
-1. PR 생성 및 변경 시 코드 규칙, 포맷, 의존성 설치 가능 여부 검증 (main 대상 PR에서는 Docker 이미지 빌드 가능 여부까지 확인)
-2. Docker 이미지 빌드 후 GHCR에 업로드
-3. Commit SHA와 이미지 생성일을 기반으로 생성한 Tag의 Docker Image를 GHCR에서 Pull하여 배포
-
-기대 효과: AI 서비스 배포가 자동화되어 운영 부담 감소, 버그 발생 시 즉시 수정 및 재배포 가능.
