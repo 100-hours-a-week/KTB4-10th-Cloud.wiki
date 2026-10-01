@@ -177,19 +177,6 @@ CloudFront Console에서 OAC 설정 과정에 제시되는 Bucket Policy를 기�
 Frontend Build 결과물인 `dist/`만 Bucket에 업로드함.
 GitHub Actions에서는 IAM 권한으로 S3에 직접 업로드
 
-### 최종 설정 요약
-S3
-├─ Region: Seoul
-├─ Object Ownership: Bucket owner enforced
-├─ ACL: Disabled
-├─ Block Public Access: ALL ON
-├─ Static Website Hosting: OFF
-├─ Versioning: OFF
-├─ Encryption: SSE-S3
-│
-└─ CloudFront
-└─ OAC를 통해서만 GetObject 허용
-
 ---
 
 ## 프론트 배포용 IAM 권한
