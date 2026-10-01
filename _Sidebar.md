@@ -5,6 +5,8 @@
 **V1**
 - [Backend CI](/100-hours-a-week/KTB4-10th-Cloud/wiki/%5BV1%5D-Backend-CI)
 - [Backend CD](/100-hours-a-week/KTB4-10th-Cloud/wiki/%5BV1%5D-Backend-CD)
+- [Frontend CI](/100-hours-a-week/KTB4-10th-Cloud/wiki/%5BV1%5D-Frontend-CI)
+- [Frontend CD](/100-hours-a-week/KTB4-10th-Cloud/wiki/%5BV1%5D-Frontend-CD)
 - [Docker](/100-hours-a-week/KTB4-10th-Cloud/wiki/%5BV1%5D-Docker)
 
 ---
