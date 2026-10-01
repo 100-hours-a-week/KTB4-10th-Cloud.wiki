@@ -14,8 +14,6 @@ main Push
 → SSM 실행 결과 확인
 ```
 
-아직 실제 배포를 실행하지 않을 경우 Workflow 파일을 `.github/workflows/` 밖에 보관하여 자동 실행을 비활성화할 수 있음.
-
 ### Workflow
 
 ```yml
@@ -191,7 +189,7 @@ Runtime 환경변수는 EC2의 `.env`를 `--env-file`로 Container에 전달함.
 
 ### 배포 성공 판정
 
-Container 실행만으로 배포 성공으로 판단하지 않음. 배포 후 AI 서버의 Health Endpoint를 확인함.
+배포 후 AI 서버의 Health Endpoint를 호출하여 정상 응답을 확인함
 
 ```text
 GET http://localhost:8000/health
