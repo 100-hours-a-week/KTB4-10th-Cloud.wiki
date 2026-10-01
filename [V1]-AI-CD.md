@@ -235,8 +235,11 @@ COPY . .
 EXPOSE 8000
 
 # FastAPI 서버 실행
-CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/.venv/bin/uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 ```
+
+
+
 
 ### 컨테이너 실행 명령어
 
