@@ -164,7 +164,7 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
 
 설정 적용 후 CloudWatch Logs에서 Log Group이 생성되고, EC2 Instance ID를 이름으로 하는 Log Stream에 실제 AI 로그가 유입되는 것을 확인함
 
-<img width="500" alt="image" src="https://github.com/user-attachments/assets/fff77865-7039-44d9-8b44-d2aa5182928a" />
+<img width="1500" alt="image" src="https://github.com/user-attachments/assets/aee41e6c-e82e-433a-86e0-cd5c689aeffd" />
 
 ### 로그 보존 기간
 
