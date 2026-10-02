@@ -100,11 +100,12 @@ CloudWatch Agent
 CloudWatch Logs
 ```
 
-`CloudWatchAgentServerPolicy`에는 CloudWatch Metric 관련 권한도 포함되어 있지만 IAM 권한이 있다고 해서 Metric이 자동으로 수집되는 것은 아니다. 현재 Agent 설정에는 로그 수집만 구성했다.
+`CloudWatchAgentServerPolicy`에는 CloudWatch Metric 관련 권한도 포함되어 있지만 현재 Agent 설정에는 로그 수집만 구성했다.
 
 ### CloudWatch Agent 설정
 
 CloudWatch Agent 설정 파일을 다음과 같이 작성했다.
+[로그 섹션 참조](https://docs.aws.amazon.com/ko_kr/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-Configuration-File-Details.html)
 
 ```
 sudo nano /opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json
@@ -131,19 +132,12 @@ sudo nano /opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json
 }
 ```
 
-Log Group은 다음과 같이 지정했다.
-
-```
-/kgb/ai/prod/application
-```
-
-서비스와 환경을 이름에서 바로 구분할 수 있도록 `kgb / ai / prod / application` 구조로 정했다.
-
 Log Stream은 `{instance_id}`를 사용해 로그를 발생시킨 EC2 인스턴스를 구분하도록 했다.
 
 ### Agent 설정 적용
 
 작성한 설정을 CloudWatch Agent에 적용하고 Agent를 시작했다.
+[Agent 시작](https://docs.aws.amazon.com/ko_kr/AmazonCloudWatch/latest/monitoring/start-CloudWatch-Agent-on-premise-SSM-onprem.html)
 
 ```
 sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
@@ -153,7 +147,7 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
   -c file:/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json
 ```
 
-각 옵션의 의미는 다음과 같다.
+각 옵션의 의미
 
 ```
 -a fetch-config  → 작성한 설정을 Agent에 적용
@@ -180,7 +174,7 @@ CloudWatch Logs에 로그를 무기한 보관할 필요는 없다고 판단해 �
 
 현재 프로젝트는 장기 운영 서비스가 아니라 개발 및 부하 테스트 과정에서 로그를 확인하는 목적이 크기 때문에 7일이면 최근 장애와 테스트 결과를 확인하기에 충분하다고 판단했다.
 
-Docker에 저장되는 로컬 로그와 CloudWatch Logs의 보존 기간은 별개다.
+Docker에 저장되는 로컬 로그는 컨테이너 재시작 시 삭제된다.
 
 ```
 Docker json-file
@@ -189,5 +183,3 @@ Docker json-file
 CloudWatch Logs
 → Agent가 전송한 로그의 보존 기간을 7일로 관리
 ```
-
-따라서 CloudWatch에서 7일이 지난 로그가 삭제되더라도 Docker의 로컬 로그 파일을 직접 삭제하는 설정은 아니다.
