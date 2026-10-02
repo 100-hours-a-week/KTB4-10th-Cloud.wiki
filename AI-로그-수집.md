@@ -1,5 +1,3 @@
-## CloudWatch Logs
-
 AI 서버에서 발생하는 애플리케이션 로그를 중앙에서 확인할 수 있도록 CloudWatch Logs를 사용하기로 했다.
 
 현재 AI 서버는 FastAPI/Uvicorn 기반으로 동작하며, 애플리케이션에서 필요한 로그를 JSON 형태로 stdout에 출력하고 있다.
@@ -164,9 +162,9 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
 
 ![[Pasted image 20260930181416.png]]
 
-설정 적용 후 CloudWatch Logs에서 `/kgb/ai/prod/application` Log Group이 생성되고, EC2 Instance ID를 이름으로 하는 Log Stream에 실제 AI 로그가 유입되는 것을 확인했다.
+설정 적용 후 CloudWatch Logs에서 Log Group이 생성되고, EC2 Instance ID를 이름으로 하는 Log Stream에 실제 AI 로그가 유입되는 것을 확인함
 
-![[Pasted image 20260930182041.png]]
+<img width="3714" height="1044" alt="image" src="https://github.com/user-attachments/assets/fff77865-7039-44d9-8b44-d2aa5182928a" />
 
 ### 로그 보존 기간
 
