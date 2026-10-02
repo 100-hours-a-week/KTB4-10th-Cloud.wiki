@@ -100,6 +100,7 @@ Docker `json-file` 로그는 컨테이너별 파일로 관리됨.
 ## 4. CloudWatch Agent
 
 EC2에 CloudWatch Agent 설치 후 Docker 로그 파일 수집.
+[로그 섹션 참조](https://docs.aws.amazon.com/ko_kr/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-Configuration-File-Details.html)
 
 ### Agent 역할
 
@@ -168,7 +169,7 @@ CloudWatch Logs
 ---
 
 ## 7. CloudWatch Agent 설정
-
+[Agent 설정](https://docs.aws.amazon.com/ko_kr/AmazonCloudWatch/latest/monitoring/start-CloudWatch-Agent-on-premise-SSM-onprem.html)
 ### 설정 파일
 
 ```bash
